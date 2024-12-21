@@ -20,6 +20,7 @@ pub enum ActionDefinition {
 
 #[derive(Deserialize)]
 pub struct TaskDefinition {
+    pub id: String,
     pub name: String,
     #[serde(flatten)]
     pub action: ActionDefinition,

@@ -3,6 +3,8 @@ use log::info;
 use serde::Deserialize;
 use std::{fs, path::PathBuf};
 
+use crate::context::Context;
+
 use super::traits::Action;
 
 #[derive(Deserialize, Clone)]
@@ -25,7 +27,7 @@ impl Action for MkdirAction {
         !self.args.path.exists()
     }
 
-    fn process(&self) -> Result<()> {
+    fn process(&self, _context: &mut Context) -> Result<()> {
         fs::create_dir_all(&self.args.path)?;
         info!("Created directory: {}", self.args.path.display());
         Ok(())

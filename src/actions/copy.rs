@@ -3,6 +3,8 @@ use log::info;
 use serde::Deserialize;
 use std::{fs, path::PathBuf};
 
+use crate::context::Context;
+
 use super::traits::Action;
 
 #[derive(Deserialize, Clone)]
@@ -26,7 +28,7 @@ impl Action for CopyAction {
         !self.args.dest.exists()
     }
 
-    fn process(&self) -> Result<()> {
+    fn process(&self, _context: &mut Context) -> Result<()> {
         fs::copy(&self.args.src, &self.args.dest)?;
         info!(
             "Copied file from {} to {}",

@@ -4,6 +4,7 @@ use serde::Deserialize;
 use std::process::Command;
 
 use super::traits::Action;
+use crate::context::Context;
 
 #[derive(Deserialize, Clone)]
 pub struct ShellActionArgs {
@@ -12,11 +13,12 @@ pub struct ShellActionArgs {
 
 pub struct ShellAction {
     args: ShellActionArgs,
+    task_id: String,
 }
 
 impl ShellAction {
-    pub fn new(args: ShellActionArgs) -> Self {
-        Self { args }
+    pub fn new(args: ShellActionArgs, task_id: String) -> Self {
+        Self { args, task_id }
     }
 }
 
@@ -25,7 +27,7 @@ impl Action for ShellAction {
         true
     }
 
-    fn process(&self) -> Result<()> {
+    fn process(&self, context: &mut Context) -> Result<()> {
         let output = if cfg!(target_os = "windows") {
             Command::new("cmd")
                 .args(["/C", &self.args.command])
@@ -35,6 +37,9 @@ impl Action for ShellAction {
                 .args(["-c", &self.args.command])
                 .output()?
         };
+
+        let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+        context.set_output(&self.task_id, stdout);
 
         info!("Executed command: {}", self.args.command);
 

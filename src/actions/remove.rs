@@ -3,6 +3,8 @@ use log::info;
 use serde::Deserialize;
 use std::{fs, path::PathBuf};
 
+use crate::context::Context;
+
 use super::traits::Action;
 
 #[derive(Deserialize, Clone)]
@@ -25,7 +27,7 @@ impl Action for RemoveAction {
         self.args.path.exists()
     }
 
-    fn process(&self) -> Result<()> {
+    fn process(&self, _context: &mut Context) -> Result<()> {
         fs::remove_file(&self.args.path)?;
         info!("Removed file: {}", self.args.path.display());
         Ok(())

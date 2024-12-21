@@ -12,14 +12,16 @@ pub use remove::RemoveAction;
 pub use shell::ShellAction;
 pub use traits::Action;
 
-use crate::yaml::ActionDefinition;
+use crate::yaml::{ActionDefinition, TaskDefinition};
 
-pub fn create_action(action: &ActionDefinition) -> Box<dyn Action> {
-    match &action {
+pub fn create_action(task: &TaskDefinition) -> Box<dyn Action> {
+    match &task.action {
         ActionDefinition::Copy { args } => Box::new(CopyAction::new(args.clone())),
         ActionDefinition::Remove { args } => Box::new(RemoveAction::new(args.clone())),
         ActionDefinition::Mkdir { args } => Box::new(MkdirAction::new(args.clone())),
         ActionDefinition::Move { args } => Box::new(MoveAction::new(args.clone())),
-        ActionDefinition::Shell { args } => Box::new(ShellAction::new(args.clone())),
+        ActionDefinition::Shell { args } => {
+            Box::new(ShellAction::new(args.clone(), task.id.clone()))
+        }
     }
 }
